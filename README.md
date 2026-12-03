@@ -4,9 +4,9 @@ Staj başvurularını yönetmek, şirket web sitelerinden iletişim ve kariyer b
 
 ## Tanıtım Videosu
 
-[![Staj Başvuru Sistemi — Tanıtım Videosu](assets/preview.png)](assets/demo.mp4)
+[![Staj Başvuru Sistemi — Tanıtım Videosu](assets/preview.png)](https://youtu.be/yhV-clP-icw)
 
-> 🎬 [Tanıtım videosunu izle (20 sn, sesli MP4)](assets/demo.mp4)
+> 🎬 [YouTube'da tanıtım videosunu izle](https://youtu.be/yhV-clP-icw)
 
 ## Özellikler
 
