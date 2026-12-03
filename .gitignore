@@ -15,6 +15,7 @@ cvs/*.docx
 README.txt
 baslat.command
 docs/superpowers/
+brag-output/
 
 # Python & OS
 __pycache__/

@@ -2,6 +2,12 @@
 
 Staj başvurularını yönetmek, şirket web sitelerinden iletişim ve kariyer bilgilerini toplamak, canlı ilan keşfetmek ve CV + yetkinlik düzeylerine sadık kalarak e-posta taslağı oluşturmak için geliştirilmiş sade, mobil/iPhone uyumlu (PWA) web uygulaması.
 
+## Tanıtım Videosu
+
+[![Staj Başvuru Sistemi — Tanıtım Videosu](assets/preview.png)](assets/demo.mp4)
+
+> 🎬 [Tanıtım videosunu izle (20 sn, sesli MP4)](assets/demo.mp4)
+
 ## Özellikler
 
 - **Tablo & Mobil Kart Arayüzü:** Beyaz (açık) ve siyah (koyu) tema; iPhone Safari'den *"Ana Ekrana Ekle"* ile uygulama gibi kullanım.
