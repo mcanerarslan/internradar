@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+<html lang="tr" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Staj Takip" />
+  <title>Staj Başvuru Sistemi</title>
+  <link rel="manifest" href="/manifest.json" />
+  <link rel="icon" href="/static/icon.svg" type="image/svg+xml" />
+  <link rel="apple-touch-icon" href="/static/icon.svg" />
+  <link rel="stylesheet" href="/static/styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="logo-dot"></div>
+      <div>
+        <h1>Staj Başvuru Sistemi</h1>
+        <div class="stats" id="statsBar">Yükleniyor...</div>
+      </div>
+    </div>
+    <div class="top-actions">
+      <button class="btn btn-primary" id="btnAdd">+ Şirket Ekle</button>
+      <button class="btn" id="btnDiscover">🔎 İlan Keşfet</button>
+      <button class="btn" id="btnScrape">🌐 Site Tara</button>
+      <button class="btn" id="btnEnrichAll" title="Tablodaki tüm şirket sitelerini tarayıp eksik bilgileri doldur">🔄 Eksikleri Tara</button>
+      <button class="btn" id="btnProfile">👤 CV &amp; Yetkinlikler</button>
+      <button class="btn" id="btnIphone" title="iPhone bağlantısı">📱 iPhone</button>
+      <a class="btn" href="/api/export/xlsx" download>⬇ Excel</a>
+      <button class="btn btn-icon" id="btnTheme" title="Beyaz / Siyah Tema">🌙</button>
+    </div>
+  </header>
+
+  <section class="toolbar">
+    <input type="search" id="searchInput" class="input search-input" placeholder="Şirket, alan, konum, e-posta, telefon, not ara..." />
+    <select id="statusFilter" class="input select-sm">
+      <option value="">Tüm Durumlar</option>
+    </select>
+    <select id="fitFilter" class="input select-sm">
+      <option value="">Tüm Uygunluklar</option>
+    </select>
+    <button class="btn toggle-btn" id="btnFavFilter">★ Favoriler</button>
+  </section>
+
+  <main class="main-wrap">
+    <!-- Desktop Spreadsheet Table -->
+    <div class="table-wrap" id="tableWrap">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th class="col-fav" title="Favori">★</th>
+            <th class="col-name">Şirket &amp; Linkler</th>
+            <th class="col-sector">Faaliyet Alanı</th>
+            <th class="col-loc">Konum</th>
+            <th class="col-email">Mail</th>
+            <th class="col-phone">Telefon</th>
+            <th class="col-status">Başvuru Durumu</th>
+            <th class="col-date">Başvuru Tarihi</th>
+            <th class="col-channel">Kanal</th>
+            <th class="col-pos">Pozisyon / Başvuru</th>
+            <th class="col-fit">Uygunluk</th>
+            <th class="col-notes">Risk / Not</th>
+            <th class="col-actions">İşlem</th>
+          </tr>
+        </thead>
+        <tbody id="tableBody"></tbody>
+      </table>
+    </div>
+
+    <!-- Mobile / iPhone Card View -->
+    <div class="mobile-cards" id="mobileCards"></div>
+  </main>
+
+  <!-- Add / Edit Company Modal -->
+  <div class="modal-backdrop hidden" id="companyModal">
+    <div class="modal">
+      <div class="modal-header">
+        <h2 id="companyModalTitle">Şirket Ekle</h2>
+        <button class="btn btn-icon" data-close="companyModal">✕</button>
+      </div>
+      <form id="companyForm" class="modal-body form-grid">
+        <input type="hidden" id="c_id" />
+        <label class="field span-2">
+          <span>Şirket Adı *</span>
+          <input type="text" id="c_name" class="input" required />
+        </label>
+        <label class="field span-2">
+          <span>Faaliyet Alanı</span>
+          <input type="text" id="c_sector" class="input" placeholder="Yazılım, AI, SaaS, Mobil..." />
+        </label>
+        <label class="field">
+          <span>Konum</span>
+          <input type="text" id="c_location" class="input" placeholder="İstanbul / Kocaeli / Uzaktan" />
+        </label>
+        <label class="field">
+          <span>Pozisyon / Başvuru</span>
+          <input type="text" id="c_position" class="input" placeholder="Yazılım Stajyeri" />
+        </label>
+        <label class="field">
+          <span>E-posta</span>
+          <input type="email" id="c_email" class="input" placeholder="ik@sirket.com" />
+        </label>
+        <label class="field">
+          <span>Telefon</span>
+          <input type="text" id="c_phone" class="input" placeholder="0216 000 00 00" />
+        </label>
+        <label class="field">
+          <span>Başvuru Durumu</span>
+          <select id="c_status" class="input"></select>
+        </label>
+        <label class="field">
+          <span>Uygunluk</span>
+          <select id="c_fit" class="input"></select>
+        </label>
+        <label class="field">
+          <span>Başvuru Tarihi</span>
+          <input type="date" id="c_applied_date" class="input" />
+        </label>
+        <label class="field">
+          <span>Kanal</span>
+          <input type="text" id="c_channel" class="input" placeholder="E-posta / LinkedIn / Kariyer sitesi" />
+        </label>
+        <label class="field span-2">
+          <span>Web Sitesi / Kaynak URL</span>
+          <input type="url" id="c_source_url" class="input" placeholder="https://..." />
+        </label>
+        <label class="field">
+          <span>LinkedIn Sayfası</span>
+          <input type="url" id="c_linkedin_url" class="input" placeholder="https://linkedin.com/company/..." />
+        </label>
+        <label class="field">
+          <span>Kariyer / İş İlanları Sayfası</span>
+          <input type="url" id="c_career_url" class="input" placeholder="https://.../kariyer" />
+        </label>
+        <label class="field span-2">
+          <span>Risk / Not</span>
+          <textarea id="c_notes" class="input" rows="3"></textarea>
+        </label>
+        <label class="checkbox-row span-2">
+          <input type="checkbox" id="c_favorite" />
+          <span>★ Favorilere ekle</span>
+        </label>
+        <div class="modal-footer span-2">
+          <button type="button" class="btn" data-close="companyModal">İptal</button>
+          <button type="submit" class="btn btn-primary">Kaydet</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Discover Internships Modal -->
+  <div class="modal-backdrop hidden" id="discoverModal">
+    <div class="modal modal-lg">
+      <div class="modal-header">
+        <h2>🔎 İlan &amp; Firma Keşfet (LinkedIn, Techcareer, Kariyer.net, Youthall)</h2>
+        <button class="btn btn-icon" data-close="discoverModal">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="mail-controls">
+          <input type="text" id="d_keyword" class="input" value="yazılım stajyer" placeholder="Pozisyon / teknoloji (örn. yazılım stajyer, python, react)" />
+          <input type="text" id="d_location" class="input" value="İstanbul" placeholder="Şehir (İstanbul, Kocaeli, Türkiye)" />
+          <button class="btn btn-primary" id="btnRunDiscover">Ara</button>
+        </div>
+        <div style="margin-top:10px;">
+          <div class="hint">Diğer platformlarda tek tıkla filtreli arama aç (Kariyer.net, Youthall, Coderspace, Indeed):</div>
+          <div id="discoverQuickLinks" class="link-pills"></div>
+        </div>
+        <div id="discoverStatus" class="hint" style="margin-top:10px;"></div>
+        <div id="discoverResults" class="scrape-results"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Scrape URLs Modal -->
+  <div class="modal-backdrop hidden" id="scrapeModal">
+    <div class="modal modal-lg">
+      <div class="modal-header">
+        <h2>🌐 Site Tara (E-posta, Telefon, LinkedIn &amp; Kariyer)</h2>
+        <button class="btn btn-icon" data-close="scrapeModal">✕</button>
+      </div>
+      <div class="modal-body">
+        <p class="hint">Her satıra bir şirket web sitesi veya kariyer linki yapıştır. Sistem ana sayfa, iletişim ve kariyer sayfalarını tarayıp e-posta, telefon, LinkedIn ve sosyal medya linklerini toplar.</p>
+        <textarea id="scrapeUrlsInput" class="input" rows="5" placeholder="https://ornek-sirket.com&#10;https://ikinci-sirket.com.tr"></textarea>
+        <div class="row-actions">
+          <button class="btn btn-primary" id="btnRunScrape">Taramayı Başlat</button>
+          <span id="scrapeStatus" class="hint"></span>
+        </div>
+        <div id="scrapeResults" class="scrape-results"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Mail Draft Modal -->
+  <div class="modal-backdrop hidden" id="mailModal">
+    <div class="modal modal-lg">
+      <div class="modal-header">
+        <h2 id="mailModalTitle">✉️ Mail Taslağı Oluştur</h2>
+        <button class="btn btn-icon" data-close="mailModal">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="safety-banner">
+          🔒 <strong>Onaysız gönderim kapalıdır.</strong> Sistem hiçbir zaman otomatik mail göndermez; yalnızca CV'ndeki gerçek bilgilere ve yetkinlik düzeylerine göre taslak hazırlar.
+        </div>
+        <div class="mail-controls">
+          <select id="m_lang" class="input select-sm">
+            <option value="TR">Türkçe (TR CV)</option>
+            <option value="EN">English (EN CV)</option>
+          </select>
+          <select id="m_tone" class="input select-sm">
+            <option value="samimi-profesyonel">Samimi &amp; Profesyonel</option>
+            <option value="resmi">Resmi</option>
+          </select>
+          <input type="text" id="m_position" class="input" placeholder="Pozisyon (örn. Yazılım Stajyeri)" />
+          <label class="checkbox-row">
+            <input type="checkbox" id="m_use_ai" />
+            <span>AI ile özelleştir</span>
+          </label>
+          <button class="btn" id="btnRegenerateMail">↻ Yeniden Oluştur</button>
+        </div>
+        <div class="form-grid" style="margin-top:12px;">
+          <label class="field">
+            <span>Alıcı E-posta</span>
+            <input type="email" id="m_to" class="input" />
+          </label>
+          <label class="field">
+            <span>Önerilen Ek (CV)</span>
+            <input type="text" id="m_cv_hint" class="input" readonly />
+          </label>
+          <label class="field span-2">
+            <span>Konu</span>
+            <input type="text" id="m_subject" class="input" />
+          </label>
+          <label class="field span-2">
+            <span>E-posta Taslağı (Düzenleyebilirsin)</span>
+            <textarea id="m_body" class="input mono-area" rows="13"></textarea>
+          </label>
+        </div>
+        <div class="modal-footer wrap-footer">
+          <button class="btn" id="btnCopyMail">📋 Kopyala</button>
+          <a class="btn" id="btnOpenMailto" href="#">📧 Mail Uygulamasında Aç</a>
+          <a class="btn btn-primary" id="btnOpenGmail" href="#" target="_blank" rel="noopener">✉️ Gmail'de Taslak Aç</a>
+          <button class="btn" id="btnMarkDraftReady">✓ "Taslak hazır" İşaretle</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Profile, Skills & CVs Modal -->
+  <div class="modal-backdrop hidden" id="profileModal">
+    <div class="modal modal-lg">
+      <div class="modal-header">
+        <h2>👤 CV'lerim, Bilgilerim &amp; Yetkinlik Düzeylerim</h2>
+        <button class="btn btn-icon" data-close="profileModal">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="tabs">
+          <button class="tab-btn active" data-tab="tabSkills">Yetkinlik Düzeyleri</button>
+          <button class="tab-btn" data-tab="tabProfile">Kişisel Bilgiler</button>
+          <button class="tab-btn" data-tab="tabCvs">Okunan PDF CV'ler</button>
+        </div>
+
+        <div class="tab-panel" id="tabSkills">
+          <p class="hint">Her teknolojideki gerçek bilgi düzeyini buradan belirle. Mail taslağı üretilirken sistem bu düzeylere sadık kalır (ör. "Temel" olanı ileri gibi yazmaz).</p>
+          <div id="skillsList" class="skills-list"></div>
+          <div class="row-actions">
+            <button class="btn" id="btnAddSkill">+ Yetkinlik Ekle</button>
+            <button class="btn btn-primary" id="btnSaveSkills">Yetkinlikleri Kaydet</button>
+          </div>
+        </div>
+
+        <div class="tab-panel hidden" id="tabProfile">
+          <form id="profileForm" class="form-grid">
+            <label class="field"><span>Ad Soyad</span><input id="p_full_name" class="input" /></label>
+            <label class="field"><span>Ünvan</span><input id="p_title" class="input" /></label>
+            <label class="field"><span>E-posta</span><input id="p_email" class="input" /></label>
+            <label class="field"><span>Telefon</span><input id="p_phone" class="input" /></label>
+            <label class="field"><span>Konum</span><input id="p_location" class="input" /></label>
+            <label class="field"><span>GitHub</span><input id="p_github" class="input" /></label>
+            <label class="field span-2"><span>LinkedIn</span><input id="p_linkedin" class="input" /></label>
+            <label class="field span-2"><span>Üniversite / Eğitim</span><input id="p_university" class="input" /></label>
+            <label class="field span-2"><span>Özet (TR)</span><textarea id="p_summary_tr" class="input" rows="3"></textarea></label>
+            <label class="field span-2"><span>Summary (EN)</span><textarea id="p_summary_en" class="input" rows="3"></textarea></label>
+            <label class="field span-2"><span>Kırmızı Çizgi / Kural Notu</span><textarea id="p_rules_note" class="input" rows="2"></textarea></label>
+            <div class="modal-footer span-2">
+              <button type="submit" class="btn btn-primary">Profili Kaydet</button>
+            </div>
+          </form>
+        </div>
+
+        <div class="tab-panel hidden" id="tabCvs">
+          <div class="row-actions" style="margin-bottom:10px;">
+            <span class="hint"><code>cvs/</code> klasöründeki PDF dosyalarından otomatik okunan metinler:</span>
+            <button class="btn" id="btnRescanCvs">↻ PDF'leri Yeniden Tara</button>
+          </div>
+          <div id="cvsList" class="cvs-list"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- iPhone Connection Modal -->
+  <div class="modal-backdrop hidden" id="iphoneModal">
+    <div class="modal">
+      <div class="modal-header">
+        <h2>📱 iPhone'dan Kullanım</h2>
+        <button class="btn btn-icon" data-close="iphoneModal">✕</button>
+      </div>
+      <div class="modal-body">
+        <p class="hint">Telefonun bilgisayarınla aynı Wi-Fi ağındayken tarayıcıda aşağıdaki adresi aç:</p>
+        <div class="url-box" id="iphoneUrlBox">Yükleniyor...</div>
+        <ol class="hint" style="padding-left:18px; line-height:1.7;">
+          <li>Adresi iPhone Safari'de aç.</li>
+          <li>Alt ortadaki <strong>Paylaş</strong> ikonuna dokun.</li>
+          <li><strong>"Ana Ekrana Ekle"</strong> seçeneğine dokun — uygulama gibi tam ekran açılır.</li>
+        </ol>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast hidden" id="toast"></div>
+  <script src="/static/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,26 @@
+# Kişisel veriler ve yerel veritabanı (GitHub'a asla yüklenmez)
+data/
+*.db
+*.sqlite
+*.sqlite3
+
+# Kişisel CV ve Excel takip dosyaları
+cvs/*.pdf
+cvs/*.doc
+cvs/*.docx
+*.xlsx
+*.xls
+*.csv
+*.ndjson
+README.txt
+baslat.command
+docs/superpowers/
+
+# Python & OS
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+.DS_Store
+Thumbs.db
